@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pacific Card Sorting Tool - Researcher Accounts</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #4a6fa5;
+      --secondary: #6b8cae;
+      --accent: #ff6b6b;
+      --light: #f8f9fa;
+      --dark: #343a40;
+      --success: #28a745;
+      --border: #dee2e6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+    body { background: #f5f7fa; color: var(--dark); line-height: 1.6; font-size: 16px; }
+    .container { max-width: 1600px; margin: 0 auto; padding: 20px; }
+    .status-banner { margin-bottom: 1rem; padding: .75rem 1rem; border-radius: 8px; border: 1px solid transparent; font-weight: 600; }
+    .status-banner.info { background: #edf4ff; color: #0c4a8a; border-color: #bfdbfe; }
+    .status-banner.success { background: #edfdf3; color: #166534; border-color: #a7f3d0; }
+    .status-banner.error { background: #fff5f5; color: #9f1239; border-color: #fecdd3; }
+    .status-banner.loading { background: #fff7ed; color: #9a5b00; border-color: #fed7aa; }
+    .status-banner.hidden { display: none; }
+
+    /* --- REVISED HEADER --- */
+    header { 
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative; 
+      background: linear-gradient(135deg, var(--primary) 0%, #1c9a96 75%); 
+      color: #fff; 
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem; 
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12); 
+      overflow: hidden; 
+    }
+    header h1 { font-size: 1.5rem; }
+    header::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .25; mix-blend-mode: overlay; background-size: 160px 160px; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><g fill='none' stroke='rgba(255,255,255,0.18)' stroke-width='1'><path d='M0 40 L40 0 L80 40 L40 80 Z'/><path d='M40 0 L40 80 M0 40 L80 40'/></g></svg>"); }
+    .header-user-info { display: flex; align-items: center; gap: 1rem; }
+    #welcomeBanner { font-weight: 600; }
+    
+    .view { display: none; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.1); margin-bottom: 2rem; border: 1px solid #eee7d8; }
+    .view.active { display: block; }
+
+    .btn { padding: .5rem 1rem; border: none; border-radius: 4px; cursor: pointer; margin: .25rem; font-size: 0.95rem; text-decoration: none; display: inline-block; transition: filter 0.2s; background: linear-gradient(180deg, var(--primary), #0f6aa6); color: white; border: 1px solid rgba(0,0,0,.05); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .btn:hover { filter: brightness(1.05); }
+    .btn:focus-visible, input:focus-visible, textarea:focus-visible, .card:focus-visible, .cat-delete:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-success { background: linear-gradient(180deg, var(--success), #246a2a); }
+    .btn-accent { background: linear-gradient(180deg, var(--accent), #d75745); }
+    .btn-secondary { background: #fff; color: var(--dark); border: 1px solid var(--border); box-shadow: none; }
+    .btn-secondary:hover { background: #faf8f4; }
+
+    /* --- MODERN DASHBOARD LAYOUT --- */
+    #dashboardView { padding: 0; background: none; box-shadow: none; border: none; }
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .dashboard-header h2 { font-size: 1.75rem; color: var(--dark); }
+    
+    .studies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .study-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+      display: flex;
+      flex-direction: column;
+    }
+    .study-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .study-card-header { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem; }
+    .study-card-header h3 { font-size: 1.2rem; color: var(--dark); margin-bottom: 0.5rem; word-break: break-word; }
+    .study-card .badge { display: inline-block; padding: .2rem .6rem; border-radius: 99px; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .study-card .badge-published { background-color: rgba(46, 125, 50, 0.1); color: var(--success); border: 1px solid rgba(46, 125, 50, 0.2); }
+    .study-card .badge-unpublished { background-color: #e9ecef; color: #6c757d; border: 1px solid #dee2e6; }
+    .study-card-actions { margin-top: auto; padding-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .study-card-actions .btn { padding: .4rem .8rem; font-size: 0.85rem; }
+
+    .hidden { display: none !important; }
+    .muted { color: #6c757d; }
+    label { display: block; margin: .25rem 0 .25rem; font-weight: 600; }
+    input, textarea { width: 100%; padding: .5rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 4px; font-size: 1rem; }
+    
+    .builder-wrap { border: 1px solid var(--border); border-radius: 8px; padding: .75rem; background: #fafafa; margin-top: .5rem; }
+    .builder-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+    .builder-rows { display: flex; flex-direction: column; gap: .5rem; }
+    .builder-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: .5rem; align-items: center; }
+    .builder-row input { margin: 0; }
+    .row-del { background: transparent; border: none; color: #b23; font-weight: 700; cursor: pointer; padding: .25rem .5rem; font-size: 1.2rem; }
+    .row-del:hover { color: #922; }
+
+    .card { background: white; border: 1px solid #e5dfd3; transition: transform .12s ease, box-shadow .12s ease; background: #fff; padding: 1rem; margin: .25rem; border-radius: 6px; cursor: grab; user-select: none; box-shadow: 0 1px 0 rgba(0,0,0,0.05); position: relative; font-size: 1rem; }
+    .card:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+    .info-icon { position: absolute; top: 6px; right: 6px; background: transparent; border: none; color: #1f8a70; font-size: 18px; cursor: pointer; }
+    .card-desc { display: none; position: absolute; z-index: 10; right: 8px; top: 28px; background:#1b1b1b; color: #fff; padding: 8px 10px; border-radius: 6px; width: 260px; max-width: 70vw; box-shadow: 0 4px 16px rgba(0,0,0,.2); font-size: .9rem; }
+    .card-desc.show { display: block; }
+
+    .workspace { display: grid; grid-template-columns: 300px 1fr 1fr 1fr; gap: 16px; align-items: start; }
+    #availableCardsContainer { background: linear-gradient(180deg, #eae2d3 0%, #e4dccb 100%); border: 1px solid #d7ccb9; border-radius: 10px; padding: 12px; position: sticky; top: 12px; max-height: calc(100vh - 180px); overflow-y: auto; }
+    #availableCardsContainer h3 { margin: .25rem 0 .5rem; }
+    .cards-list { display: flex; flex-direction: column; gap: .5rem; min-height: 50px; }
+    .category-columns-wrap { grid-column: 2 / 5; display: contents; }
+    .category-column { min-height: 60vh; display: flex; flex-direction: column; gap: 16px; }
+    .drop-zone-placeholder { border: 2px dashed #cfcfcf; border-radius: 10px; min-height: 110px; padding: 14px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #666; font-weight: 600; text-align: center; }
+    .toolbar { margin-bottom: .5rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; grid-column: 1 / -1; }
+    .category { background: #fff; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.06); border: 1px solid var(--border); overflow: hidden; }
+    .cat-header { background: linear-gradient(180deg, #4a3b2e, #2f2923); color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); padding: .5rem .75rem; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+    .cat-title-input { background: transparent; border: none; color: #fff; font-weight: 600; text-align: center; width: 70%; outline: none; padding: .15rem .25rem; border-bottom: 1px dashed rgba(255,255,255,.35); font-size: 1.05rem; }
+    .cat-body { padding: .5rem; background: #fff; margin: .5rem; border: 1px solid #e9dfcd; border-radius: 8px; min-height: 80px; }
+    .cat-footer { text-align: center; font-size: .75rem; color: #8b857a; padding: .25rem .5rem .6rem; text-transform: uppercase; letter-spacing: .02em; }
+    
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem; }
+    .modal { background: #fff; border-radius: 10px; width: min(640px, 100%); padding: 1.25rem; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-height: 90vh; overflow: auto; overscroll-behavior: contain; }
+    .modal .actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .25rem; }
+    .radio-row label { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-weight: 400; }
+    .radio-row input[type="radio"] { width: auto; margin-bottom: 0; }
+    
+    .tabs { display: flex; gap: .5rem; margin: .5rem 0 1rem; border-bottom: 1px solid var(--border); }
+    .tab-btn { background: transparent; color: var(--dark); border: none; padding: .5rem .75rem; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab-btn.active { border-bottom-color: var(--primary); color: var(--primary); font-weight: 600; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    
+    /* Charts */
+    .chart-wrap { margin-top: .5rem; }
+    .chart { display: flex; align-items: flex-end; gap: 8px; height: 220px; padding: 8px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .bar { background: linear-gradient(180deg, var(--secondary), var(--primary)); flex: 1; min-width: 24px; border-radius: 4px 4px 0 0; position: relative; }
+    .bar span { position: absolute; bottom: 100%; transform: translateY(-4px); font-size: .8rem; color: var(--dark); }
+    .xlabels { display: flex; gap: 8px; margin-top: 4px; }
+    .xlabel { flex: 1; min-width: 24px; text-align: center; font-size: .8rem; color: var(--dark); }
+
+    /* Participants Pie Chart */
+    #participantsPieChartWrap { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; padding: 1rem; background: #fafafa; border-radius: 8px; border: 1px solid var(--border); }
+    #participantsPieChart { width: 100px; height: 100px; border-radius: 50%; }
+    #participantsPieSummary ul { list-style: none; padding: 0; }
+    #participantsPieSummary li { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+    /* Similarity Matrix */
+    .matrix-table-wrap { overflow-x: auto; padding: 1rem; background-color: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef; }
+    .similarity-matrix { border-collapse: collapse; width: 100%; font-size: 0.9rem; color: var(--dark); }
+    .similarity-matrix th, .similarity-matrix td { border: 1px solid #dee2e6; padding: 0.5rem; text-align: center; min-width: 60px; height: 36px; }
+    .similarity-matrix .label-cell { text-align: left; font-weight: 600; background-color: #e9ecef; padding-left: 1rem; }
+    .similarity-matrix thead th { position: sticky; top: 0; background-color: #f8f9fa; z-index: 10; }
+
+    .results-table { width: 100%; border-collapse: collapse; margin-top: 1rem; table-layout: fixed; font-size: 0.95rem; }
+    .results-table th, .results-table td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+    .results-table th { background-color: #f8f9fa; }
+    .instructions { background: #f4ead7; border: 1px solid #eadfca; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    #matrixTooltip { position: absolute; display: none; background: rgba(10,20,30,0.9); color: white; padding: 8px 12px; border-radius: 6px; z-index: 10000; pointer-events: none; font-size: 0.9rem; white-space: nowrap; }
+    
+    #publicResultsLinkRow { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+    
+    /* Category feedback form customization */
+    .qualitative-cat-block { display: flex; flex-direction: column; gap: 0.5rem; }
+    .qualitative-card-tag { display: inline-block; background: #eef2f7; color: #2c5282; padding: 2px 8px; margin: 2px; border-radius: 4px; font-size: 0.85rem; border: 1px solid #e2e8f0; }
+
+    /* ===== Pacific Theme Override ===== */
+    :root {
+      --ocean: #1177bb; --lagoon: #2a9d8f; --palm: #2e7d32; --sand: #f6efdf; --coconut:#3b3128; --coral: #ef6c57;
+      --primary: var(--ocean); --secondary:var(--lagoon); --accent: var(--coral); --light: var(--sand); --dark: var(--coconut); --success: var(--palm); --border: #e6dcc9;
+    }
+    body { background: var(--light); }
+
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+      .category-columns-wrap { display: contents; }
+      .category-column { min-height: auto; }
+      #availableCardsContainer { position: static; max-height: none; }
+    }
+
+    @media (max-width: 900px) {
+      .container { padding: 14px; }
+      header { flex-direction: column; align-items: flex-start; gap: .75rem; }
+      .dashboard-header, .builder-head { flex-direction: column; align-items: flex-start; }
+      .studies-grid { grid-template-columns: 1fr; }
+      .view { padding: 1rem; }
+      .card { font-size: .95rem; }
+    }
+
+    @media (max-width: 640px) {
+      .toolbar { justify-content: flex-start; }
+      .builder-row { grid-template-columns: 1fr; align-items: stretch; }
+      .row-del { justify-self: flex-end; }
+      .results-table { font-size: .9rem; }
+      .results-table th, .results-table td { padding: .5rem; }
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pacific Card Sorting Tool</h1>
+      <div class="header-user-info">
+        <div id="welcomeBanner" aria-live="polite"></div>
+        <button id="logoutBtn" class="btn btn-accent hidden">Logout</button>
+      </div>
+    </header>
+
+    <div id="appStatus" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <div id="authView" class="view active">
+      <h2>Researcher Login</h2>
+      <form id="authForm" novalidate>
+        <label for="displayName">Full name (for new sign-ups)</label>
+        <input type="text" id="displayName" placeholder="e.g., John Doe" autocomplete="name"/>
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="name@example.com" autocomplete="username" inputmode="email" required/>
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Password" autocomplete="current-password" required/>
+        <div>
+          <button id="loginBtn" type="submit" class="btn">Login</button>
+          <button id="signupBtn" type="button" class="btn btn-accent">Sign Up</button>
+          <button id="forgotPwdBtn" type="button" class="btn btn-secondary">Forgot Password</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="dashboardView" class="view">
+      <div class="dashboard-header">
+        <h2>Your Studies</h2>
+        <button id="createStudyBtn" class="btn btn-success">Create New Study</button>
+      </div>
+      <div id="studiesList" class="studies-grid">
+        </div>
+    </div>
+    
+    <div id="setupView" class="view">
+        <h2>Create a New Study</h2>
+        <label for="studyName">Study name</label>
+        <input type="text" id="studyName" placeholder="e.g., Information Architecture Test" required/>
+        <div class="bulk-import-wrap" style="margin: 1.5rem 0 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; background: #fdfaf6;">
+            <label for="excelUpload">Bulk import cards from Excel (.xlsx)</label>
+            <input type="file" id="excelUpload" accept=".xlsx, .xls, .csv" style="padding: .25rem; border: 1px solid var(--border); border-radius: 4px;"/>
+            <div class="muted" style="font-size: .9rem; margin-top: .5rem;">For simple mode, use one column (card names). For advanced mode, use two columns (card name, description). The first row is treated as data, not a header.</div>
+        </div>
+        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;"><input type="checkbox" id="enableDescriptions" style="width:auto; margin-bottom:0;"/> Add descriptions (tooltips) to cards</label>
+        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;"><input type="checkbox" id="collectReasons" style="width:auto; margin-bottom:0;"/> Collect qualitative data from participants on the reason for the category name they chose.</label>
+        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;"><input type="checkbox" id="collectSolutions" style="width:auto; margin-bottom:0;"/> Collect qualitative data on possible solutions for the challenges in their named category.</label>
+        
+        <div id="simpleCardsWrap">
+            <label for="cardsInput">Cards (one per line)</label>
+            <textarea id="cardsInput" rows="8" placeholder="Card 1&#10;Card 2&#10;Card 3"></textarea>
+        </div>
+        <div id="builderWrap" class="builder-wrap hidden">
+            <div class="builder-head">
+                <strong>Cards and descriptions</strong>
+                <button type="button" id="addCardRowBtn" class="btn">Add Card</button>
+            </div>
+            <div id="builderRows" class="builder-rows"></div>
+        </div>
+        <div class="builder-wrap" style="margin: 1.5rem 0 1rem; background: #f4f7f6;">
+            <div class="builder-head">
+                <strong>Custom Demographic Questions (Optional)</strong>
+                <button type="button" id="addDemographicBtn" class="btn">Add Question</button>
+            </div>
+            <div id="demographicRows" class="builder-rows"></div>
+        </div>
+        <label for="instructionsInput">Instructions (optional)</label>
+        <textarea id="instructionsInput" rows="4" placeholder="Describe what participants should do..."></textarea>
+        <div>
+            <button id="saveStudyBtn" class="btn btn-success">Save Study</button>
+            <button id="cancelCreateBtn" class="btn btn-secondary">Back to Dashboard</button>
+        </div>
+    </div>
+
+    <div id="studyCreatedView" class="view">
+      <h2>Study Created!</h2>
+      <label for="studyLink">Share this link with participants</label>
+      <input type="text" id="studyLink" readonly/>
+      <div>
+        <button id="copyLinkBtn" class="btn">Copy Link</button>
+        <button id="backToDashboardBtn" class="btn btn-secondary">Back to Dashboard</button>
+      </div>
+    </div>
+
+    <div id="participantView" class="view" aria-live="polite">
+      </div>
+    
+    <div id="resultsView" class="view">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <h2>Study Results: <span id="resultsStudyName"></span></h2>
+        <button class="btn btn-secondary back-to-dash-btn">Back to Dashboard</button>
+      </div>
+
+      <div id="resultsError" class="hidden" style="padding: 1rem; background: #fff5f5; color: #9f1239; border: 1px solid #fecdd3; border-radius: 8px; margin-bottom: 1rem;">
+        <p>The owner of this study has not made the results publicly available or the study does not exist.</p>
+      </div>
+
+      <div id="resultsContent">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="participants">Participants</button>
+          <button class="tab-btn" data-tab="categories">Categories</button>
+          <button class="tab-btn" data-tab="matrix">Similarity Matrix</button>
+        </div>
+        <div id="shareSection" class="instructions hidden">
+          <strong>Share results</strong>
+          <div style="margin-top:.5rem">
+            <label style="display:inline-flex; align-items:center; gap:.5rem">
+              <input type="checkbox" id="toggleResultsPublic"/> Enable public results link
+            </label>
+          </div>
+          <div id="publicResultsLinkRow" class="hidden">
+            <input type="text" id="publicResultsLink" readonly/><button id="copyPublicResultsBtn" class="btn">Copy Public Link</button>
+          </div>
+          <div class="muted" style="margin-top:.25rem">Anyone with the link can view the results without logging in.</div>
+        </div>
+
+        <div id="tabParticipants" class="tab-pane active">
+          <div id="participantsPieChartWrap"></div>
+          <div id="participantsToolbar" class="hidden" style="margin-bottom: 1rem;">
+            <button id="deleteSelectedBtn" class="btn btn-accent">Delete Selected</button>
+          </div>
+          <div id="participantsDetails"></div>
+        </div>
+
+        <div id="tabCategories" class="tab-pane">
+          <div id="categoriesSummary"></div>
+          <div class="chart-wrap">
+            <div class="chart" id="categoriesChart"></div>
+            <div class="xlabels" id="categoriesLabels"></div>
+          </div>
+          <div id="categoryFreq" style="margin-top:.75rem">
+            <h3 style="margin:.75rem 0 .25rem">Most common category names</h3>
+            <ul id="categoryFreqList" class="list"></ul>
+          </div>
+        </div>
+
+        <div id="tabMatrix" class="tab-pane">
+          <div id="matrixMeta"></div>
+          <div id="matrixTableWrap" class="matrix-table-wrap"></div>
+        </div>
+
+        <div style="margin-top: 1rem">
+          <button id="downloadCsvBtn" class="btn">Download CSV</button>
+          <button id="downloadMatrixBtn" class="btn">Download Matrix CSV</button>
+          <button id="backToDashboardFromResultsBtn" class="btn btn-secondary back-to-dash-btn">Back to Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="participantModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="participantModalTitle"></div>
+    <div id="instructionsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="instructionsModalTitle"></div>
+    
+    <div id="qualitativeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qualitativeTitle">
+      <div class="modal" style="width: min(850px, 100%);">
+        <h3 id="qualitativeTitle">Category Feedback Context</h3>
+        <p class="muted" style="margin-bottom: 1rem;">Please answer the following structural questions for each category you created.</p>
+        <div id="qualitativeFormContainer" style="display: flex; flex-direction: column; gap: 1.75rem; max-height: 60vh; overflow-y: auto; padding-right: 0.5rem; margin-bottom: 1rem;"></div>
+        <div class="actions">
+          <button id="submitQualitativeBtn" class="btn btn-success">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedbackModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+      <div class="modal">
+        <h3 id="feedbackTitle">Additional Feedback</h3>
+        <p>Any other information you may want to share with us after your card sorting?</p>
+        <textarea id="feedbackInput" rows="5" placeholder="Type your feedback here..." style="width:100%;"></textarea>
+        <div class="actions">
+          <button id="submitFeedbackBtn" class="btn btn-success">Submit Feedback</button>
+        </div>
+      </div>
+    </div>
+    
+    <div id="matrixTooltip"></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyAu1hawycY2uQgzWolaHeTfCdWtSWux7XA",
+        authDomain: "card-sorting-tool-762a3.firebaseapp.com",
+        databaseURL: "https://card-sorting-tool-762a3-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "card-sorting-tool-762a3",
+        storageBucket: "card-sorting-tool-762a3.appspot.com",
+        messagingSenderId: "361630774945",
+        appId: "1:361630774945:web:402edb363d388a61baa2e0",
+        measurementId: "G-BGV3P2HQZP"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.database();
+
+      // DOM Elements
+      const allViews = document.querySelectorAll('.view');
+      const authView = document.getElementById('authView'), dashboardView = document.getElementById('dashboardView'), setupView = document.getElementById('setupView'), studyCreatedView = document.getElementById('studyCreatedView'), participantView = document.getElementById('participantView'), resultsView = document.getElementById('resultsView');
+      const welcomeBanner = document.getElementById('welcomeBanner'), logoutBtn = document.getElementById('logoutBtn');
+      const displayNameInput = document.getElementById('displayName'), emailInput = document.getElementById('email'), passwordInput = document.getElementById('password');
+      const studyNameInput = document.getElementById('studyName'), cardsInput = document.getElementById('cardsInput'), instructionsInput = document.getElementById('instructionsInput');
+      
+      const enableDescriptions = document.getElementById('enableDescriptions');
+      const excelUploadInput = document.getElementById('excelUpload');
+      const collectReasonsInput = document.getElementById('collectReasons');
+      const collectSolutionsInput = document.getElementById('collectSolutions');
+      const qualitativeFormContainer = document.getElementById('qualitativeFormContainer');
+      const qualitativeModal = document.getElementById('qualitativeModal');
+      const submitQualitativeBtn = document.getElementById('submitQualitativeBtn');
+
+      const builderWrap = document.getElementById('builderWrap'), builderRows = document.getElementById('builderRows'), addCardRowBtn = document.getElementById('addCardRowBtn'), simpleCardsWrap = document.getElementById('simpleCardsWrap');
+      const addDemographicBtn = document.getElementById('addDemographicBtn'), demographicRows = document.getElementById('demographicRows');
+      const studyLinkInput = document.getElementById('studyLink');
+      const participantModal = document.getElementById('participantModal'), instructionsModal = document.getElementById('instructionsModal');
+      const matrixTooltip = document.getElementById('matrixTooltip');
+      
+      const params = new URLSearchParams(location.search), pUid = params.get('uid'), pStudyId = params.get('study'), viewParam = params.get('view');
+      const hasParticipantLink = Boolean(pUid && pStudyId && !viewParam), isPublicResultsLink = Boolean(pUid && pStudyId && viewParam === 'results');
+      const statusBanner = document.getElementById('appStatus');
+      const DRAFT_KEY = 'pacific-card-sort-draft-v1';
+      let participantMeta = null, lastResultsCache = null;
+
+      function showStatus(message, tone = 'info', autoHide = true) {
+        if (!statusBanner) return;
+        statusBanner.textContent = message || '';
+        statusBanner.className = `status-banner ${tone}${autoHide ? '' : ' hidden'}`;
+        statusBanner.classList.remove('hidden');
+        if (autoHide) {
+          clearTimeout(showStatus._timer);
+          showStatus._timer = setTimeout(() => statusBanner.classList.add('hidden'), 3500);
+        }
+      }
+      function clearStatus() { if (statusBanner) statusBanner.classList.add('hidden'); }
+      
+      function saveDraftSetup() {
+        const draft = {
+          studyName: studyNameInput.value,
+          instructions: instructionsInput.value,
+          enableDescriptions: enableDescriptions.checked,
+          cardsInput: cardsInput.value,
+          builderRows: Array.from(builderRows.querySelectorAll('.builder-row')).map(row => ({
+            name: row.querySelector('.row-name')?.value || '',
+            desc: row.querySelector('.row-desc')?.value || ''
+          })),
+          demographicRows: Array.from(demographicRows.querySelectorAll('.builder-row')).map(row => ({
+            qText: row.querySelector('.demo-qtext')?.value || '',
+            qType: row.querySelector('.demo-qtype')?.value || 'text',
+            qOptions: row.querySelector('.demo-qoptions')?.value || ''
+          }))
+        };
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      }
+      
+      function restoreDraftSetup() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return;
+          const draft = JSON.parse(raw);
+          if (!draft) return;
+          studyNameInput.value = draft.studyName || '';
+          instructionsInput.value = draft.instructions || '';
+          cardsInput.value = draft.cardsInput || '';
+          enableDescriptions.checked = Boolean(draft.enableDescriptions);
+          builderWrap.classList.toggle('hidden', !enableDescriptions.checked);
+          simpleCardsWrap.classList.toggle('hidden', enableDescriptions.checked);
+          if (enableDescriptions.checked) {
+            builderRows.innerHTML = '';
+            (draft.builderRows || []).forEach(item => addCardRow(item.name || '', item.desc || ''));
+            if ((draft.builderRows || []).length === 0) addCardRow('', '');
+          }
+          demographicRows.innerHTML = '';
+          if (draft.demographicRows) {
+            draft.demographicRows.forEach(item => addDemographicRow(item.qText || '', item.qType || 'text', item.qOptions || ''));
+          }
+          showStatus('Saved draft restored. You can continue editing.', 'info');
+        } catch (error) {
+          console.warn('Could not restore draft:', error);
+        }
+      }
+      function clearDraftSetup() { localStorage.removeItem(DRAFT_KEY); }
+
+      // Helper functions
+      function showView(viewToShow) {
+        allViews.forEach(v => v.classList.remove('active'));
+        viewToShow.classList.add('active');
+        const isResearcherAuth = (viewToShow === authView);
+        const isResearcherLoggedIn = !isResearcherAuth && !hasParticipantLink && !isPublicResultsLink;
+        logoutBtn.classList.toggle('hidden', !isResearcherLoggedIn);
+        welcomeBanner.classList.toggle('hidden', !isResearcherLoggedIn);
+        if (hasParticipantLink || isPublicResultsLink) { welcomeBanner.textContent = ''; }
+      }
+      function sanitizeText(v) { return String(v ?? '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trimStart().slice(0, 500); }
+      function finalSanitize(v) { return sanitizeText(v).trim(); }
+      function formatDuration(ms) { if (typeof ms !== 'number' || !isFinite(ms) || ms < 0) return ''; let s = Math.floor(ms / 1000); const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60; return h ? `${h}h ${m}m ${s}s` : `${m}m ${s}s`; }
+      function csvEscape(v) { const s = (v == null ? '' : String(v)); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+      function downloadCSV(filename, text) { const blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8;" }); if (navigator.msSaveBlob) { navigator.msSaveBlob(blob, filename); } else { const a = document.createElement('a'); const url = URL.createObjectURL(blob); a.href = url; a.download = filename; a.style.visibility = 'hidden'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 0); } }
+      function makeShareLink(uid, studyId) { const base = new URL(window.location.href); base.search = ''; base.hash = ''; return `${base.toString()}?uid=${uid}&study=${studyId}`; }
+      function makePreviewLink(uid, studyId) { return makeShareLink(uid, studyId) + '&preview=true'; }
+      function makePublicResultsLink(uid, studyId) { const base = new URL(window.location.href); base.search = ''; base.hash = ''; return `${base.toString()}?uid=${uid}&study=${studyId}&view=results`; }
+
+      // Auth & Dashboard Logic
+      document.getElementById('loginBtn').onclick = async (e) => { e.preventDefault(); try { await auth.signInWithEmailAndPassword(emailInput.value.trim(), passwordInput.value); } catch (err) { alert(err.message); } };
+      document.getElementById('signupBtn').onclick = async () => { try { const name = finalSanitize(displayNameInput.value); if (!name) { alert('Please enter your full name for sign-up.'); displayNameInput.focus(); return; } const cred = await auth.createUserWithEmailAndPassword(emailInput.value.trim(), passwordInput.value); await cred.user.updateProfile({ displayName: name }); await db.ref(`users/${cred.user.uid}/profile`).set({ name, email: cred.user.email, createdAt: new Date().toISOString() }); alert('Account created! You are now logged in.'); } catch (e) { alert(e.message); } };
+      document.getElementById('forgotPwdBtn').onclick = async () => { try { const email = prompt('Enter your registered email address:'); if (!email) return; await auth.sendPasswordResetEmail(email.trim()); alert('Password reset email sent. Please check your inbox.'); } catch (e) { alert(e.message); } };
+      logoutBtn.onclick = () => auth.signOut();
+      
+      auth.onAuthStateChanged(user => {
+        if (isPublicResultsLink) { showView(resultsView); loadPublicResults(pUid, pStudyId); return; } 
+        if (hasParticipantLink) { showView(participantView); loadParticipantView(pUid, pStudyId); return; }
+        
+        if (user) {
+          welcomeBanner.textContent = `Welcome, ${user.displayName || user.email}`;
+          showView(dashboardView);
+          showDashboard(user.uid);
+        } else {
+          welcomeBanner.textContent = '';
+          showView(authView);
+        }
+      });
+      
+      function showDashboard(uid) {
+        const list = document.getElementById('studiesList');
+        list.innerHTML = '';
+        db.ref(`users/${uid}/studies`).once('value', snap => {
+          const studies = snap.val() || {};
+          if (Object.keys(studies).length === 0) {
+            list.innerHTML = '<p class="muted">You have no studies yet. Click "Create New Study" to begin!</p>';
+          } else {
+            for (const studyId in studies) {
+              addStudyToDashboard(uid, studyId, studies[studyId]);
+            }
+          }
+        });
+      }
+
+      function addStudyToDashboard(uid, studyId, study) {
+        const list = document.getElementById('studiesList');
+        const card = document.createElement('div');
+        card.className = 'study-card';
+        const statusBadge = study.isPublic ? '<span class="badge badge-published">Published</span>' : '<span class="badge badge-unpublished">Unpublished</span>';
+        card.innerHTML = `<div class="study-card-header"><h3>${sanitizeText(study.name) || '(Untitled study)'}</h3>${statusBadge}</div><div class="study-card-actions"><button class="btn share-btn">Share Link</button><button class="btn btn-secondary preview-btn">Preview</button><button class="btn btn-success edit-btn">Edit</button><button class="btn btn-secondary publish-btn">${study.isPublic ? 'Unpublish' : 'Publish'}</button><button class="btn btn-success results-btn">Results</button><button class="btn btn-accent delete-btn">Delete</button></div>`;
+        card.querySelector('.share-btn').onclick = async () => { const link = makeShareLink(uid, studyId); try { await navigator.clipboard.writeText(link); alert('Participant link copied to clipboard.'); } catch { prompt('Could not copy automatically. Please copy this link:', link); } };
+        card.querySelector('.preview-btn').onclick = (event) => {
+          event.preventDefault();
+          const link = makePreviewLink(uid, studyId);
+          const previewWindow = window.open(link, '_blank', 'noopener,noreferrer');
+          if (!previewWindow) {
+            window.location.assign(link);
+          }
+        };
+        card.querySelector('.edit-btn').onclick = () => {
+          showStatus('Opening study setup for editing…', 'info');
+          studyNameInput.value = sanitizeText(study.name) || '';
+          instructionsInput.value = sanitizeText(study.instructions || '');
+          cardsInput.value = (study.cards || []).map(item => typeof item === 'string' ? item : (item?.text || '')).filter(Boolean).join('\n');
+          enableDescriptions.checked = Boolean(study.hasDescriptions);
+          collectReasonsInput.checked = Boolean(study.collectReasons);
+          collectSolutionsInput.checked = Boolean(study.collectSolutions);
+          builderWrap.classList.toggle('hidden', !enableDescriptions.checked);
+          simpleCardsWrap.classList.toggle('hidden', enableDescriptions.checked);
+          builderRows.innerHTML = '';
+          if (study.hasDescriptions) {
+            (study.cards || []).forEach(item => {
+              const text = typeof item === 'string' ? item : (item?.text || '');
+              const desc = typeof item === 'string' ? '' : (item?.desc || '');
+              if (text) addCardRow(text, desc);
+            });
+          }
+          demographicRows.innerHTML = '';
+          if (study.customDemographics) {
+            study.customDemographics.forEach(item => addDemographicRow(item.qText || '', item.qType || 'text', item.qOptions || ''));
+          }
+          showView(setupView);
+        };
+        card.querySelector('.publish-btn').onclick = async () => { const newVal = !study.isPublic; await db.ref(`users/${uid}/studies/${studyId}/isPublic`).set(newVal); showDashboard(uid); };
+        card.querySelector('.results-btn').onclick = () => { viewResults(uid, studyId); };
+        card.querySelector('.delete-btn').onclick = async () => { if (confirm(`Are you sure you want to delete the study "${sanitizeText(study.name)}" and all its results? This cannot be undone.`)) { await db.ref(`users/${uid}/studies/${studyId}`).remove(); card.remove(); } };
+        list.appendChild(card);
+      }
+
+      // Study Creation Logic
+      document.getElementById('createStudyBtn').onclick = () => { restoreDraftSetup(); showView(setupView); };
+      document.getElementById('cancelCreateBtn').onclick = () => showView(dashboardView);
+      document.getElementById('backToDashboardBtn').onclick = () => showView(dashboardView);
+      
+      enableDescriptions.addEventListener('change', () => { 
+        builderWrap.classList.toggle('hidden', !enableDescriptions.checked); 
+        simpleCardsWrap.classList.toggle('hidden', enableDescriptions.checked); 
+        if (enableDescriptions.checked && builderRows.children.length === 0) { 
+          const lines = (cardsInput.value || '').split('\n').map(s => finalSanitize(s)).filter(Boolean); 
+          if (lines.length === 0) lines.push(''); 
+          lines.forEach(name => addCardRow(name, '')); 
+        } 
+        saveDraftSetup(); 
+      });
+      collectReasonsInput.addEventListener('change', saveDraftSetup);
+      collectSolutionsInput.addEventListener('change', saveDraftSetup);
+      
+      addCardRowBtn.addEventListener('click', () => { addCardRow('', ''); saveDraftSetup(); });
+      addDemographicBtn.addEventListener('click', () => { addDemographicRow('', 'text', ''); saveDraftSetup(); });
+      [studyNameInput, cardsInput, instructionsInput].forEach(input => input.addEventListener('input', saveDraftSetup));
+      builderRows.addEventListener('input', saveDraftSetup);
+      demographicRows.addEventListener('input', saveDraftSetup);
+      
+      excelUploadInput.addEventListener('change', (event) => { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (e) => { try { const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' }); const firstSheetName = workbook.SheetNames[0]; const worksheet = workbook.Sheets[firstSheetName]; const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 }).filter(row => Array.isArray(row) && row.some(cell => cell != null && cell !== '')); if (rows.length === 0) { alert('The uploaded file is empty or could not be read.'); return; } if (enableDescriptions.checked) { builderRows.innerHTML = ''; rows.forEach(row => { const name = finalSanitize(row[0] || ''); const desc = finalSanitize(row[1] || ''); if (name) addCardRow(name, desc); }); alert(`${rows.length} cards imported into the advanced builder.`); } else { const cardNames = rows.map(row => finalSanitize(row[0] || '')).filter(Boolean); cardsInput.value = cardNames.join('\n'); alert(`${cardNames.length} cards imported into the textarea.`); } } catch (error) { console.error('Error processing Excel file:', error); alert('There was an error processing your file.'); } finally { event.target.value = ''; } }; reader.onerror = () => { alert('Failed to read the file.'); event.target.value = ''; }; reader.readAsArrayBuffer(file); });
+      function addCardRow(name = '', desc = '') { const row = document.createElement('div'); row.className = 'builder-row'; row.innerHTML = `<input type="text" class="row-name" placeholder="Card name" value="${name.replace(/"/g, '&quot;')}" /><input type="text" class="row-desc" placeholder="Description (shown on ℹ️)" value="${desc.replace(/"/g, '&quot;')}" /><button type="button" class="row-del" title="Remove">×</button>`; row.querySelector('.row-del').onclick = () => row.remove(); builderRows.appendChild(row); }
+      function addDemographicRow(qText = '', qType = 'text', qOptions = '') {
+        const row = document.createElement('div');
+        row.className = 'builder-row';
+        row.style.gridTemplateColumns = '2fr 1fr 2fr auto';
+        row.innerHTML = `<input type="text" class="demo-qtext" placeholder="Question Text (e.g., Age Group)" value="${qText.replace(/"/g, '&quot;')}" /><select class="demo-qtype" style="padding: .5rem; border: 1px solid var(--border); border-radius: 4px; font-size: 1rem;"><option value="text" ${qType === 'text' ? 'selected' : ''}>Text Response</option><option value="option" ${qType === 'option' ? 'selected' : ''}>Option Buttons</option></select><input type="text" class="demo-qoptions" placeholder="Options (comma-separated: Male, Female)" value="${qOptions.replace(/"/g, '&quot;')}" style="${qType === 'text' ? 'display:none;' : ''}" /><button type="button" class="row-del" title="Remove">×</button>`;
+        row.querySelector('.demo-qtype').onchange = (e) => {
+          row.querySelector('.demo-qoptions').style.display = e.target.value === 'option' ? 'block' : 'none';
+          saveDraftSetup();
+        };
+        row.querySelector('.row-del').onclick = () => { row.remove(); saveDraftSetup(); };
+        demographicRows.appendChild(row);
+      }
+      function collectCardsFromForm() { 
+        if (!enableDescriptions.checked) { 
+          const cards = (cardsInput.value || '').split('\n').map(s => finalSanitize(s)).filter(Boolean); 
+          return { hasDescriptions: false, cards }; 
+        } 
+        const list = Array.from(builderRows.querySelectorAll('.builder-row')).map(r => { const text = finalSanitize(r.querySelector('.row-name').value); const desc = finalSanitize(r.querySelector('.row-desc').value); return text ? { text, desc } : null; }).filter(Boolean); 
+        return { hasDescriptions: true, cards: list }; 
+      }
+      function collectDemographicsFromForm() {
+        return Array.from(demographicRows.querySelectorAll('.builder-row')).map(r => {
+          const qText = finalSanitize(r.querySelector('.demo-qtext').value);
+          const qType = r.querySelector('.demo-qtype').value;
+          const qOptions = finalSanitize(r.querySelector('.demo-qoptions').value);
+          return qText ? { qText, qType, qOptions } : null;
+        }).filter(Boolean);
+      }
+      document.getElementById('saveStudyBtn').onclick = async () => {
+        const user = auth.currentUser;
+        if (!user) { alert('You must be logged in to save a study.'); return; }
+        const name = finalSanitize(studyNameInput.value);
+        const { hasDescriptions, cards } = collectCardsFromForm();
+        const customDemographics = collectDemographicsFromForm();
+        if (!name || cards.length === 0) { alert('Enter name and at least one card'); return; }
+        showStatus('Saving study…', 'loading', false);
+        try {
+          const studyId = 'study_' + Date.now();
+          const study = { 
+            id: studyId, 
+            name, 
+            cards, 
+            hasDescriptions: !!hasDescriptions, 
+            customDemographics, 
+            collectReasons: !!collectReasonsInput.checked,
+            collectSolutions: !!collectSolutionsInput.checked,
+            instructions: finalSanitize(instructionsInput.value), 
+            createdAt: new Date().toISOString(), 
+            ownerUid: user.uid, 
+            isPublic: true 
+          };
+          await db.ref(`users/${user.uid}/studies/${studyId}`).set(study);
+          clearDraftSetup();
+          studyLinkInput.value = makeShareLink(user.uid, studyId);
+          showStatus('Study saved successfully.', 'success');
+          showView(studyCreatedView);
+        } catch (err) {
+          showStatus(err?.message || 'Unable to save the study right now.', 'error');
+        }
+      };
+      document.getElementById('copyLinkBtn').onclick = async () => { try { await navigator.clipboard.writeText(studyLinkInput.value); alert('Link copied!'); } catch { studyLinkInput.select(); document.execCommand('copy'); alert('Link copied!'); } };
+
+      // Participant View Logic
+      function loadParticipantView(uid, studyId) {
+        showStatus('Loading study…', 'loading', false);
+        participantView.innerHTML = `<h2 id="participantStudyName"></h2><p id="cardDescriptionInfo" class="muted hidden" style="text-align: center; margin-bottom: 1rem;">Click the <span style="font-size: 1.2em; vertical-align: middle;">ℹ️</span> icon on a card to see its description.</p><div id="participantInstructions" class="instructions hidden"></div><div id="participantStatus" class="muted" aria-live="polite"></div><div class="workspace" role="region" aria-label="Card sorting workspace"><div class="toolbar"><button id="showInstructionsBtn" class="btn">Instructions</button><button id="fullscreenBtn" class="btn">Full Screen</button><button id="submitSortingBtn" class="btn btn-success">Finish Sorting</button></div><aside id="availableCardsContainer" role="region" aria-label="Unsorted cards"><h3>Unsorted Cards</h3><div id="availableCards" class="cards-list"></div></aside><div class="category-columns-wrap"><div class="category-column"></div><div class="category-column"></div><div class="category-column"></div></div></div>`;
+        const pStudyName = document.getElementById('participantStudyName'), cardDescInfo = document.getElementById('cardDescriptionInfo'), pInstructions = document.getElementById('participantInstructions'), pStatus = document.getElementById('participantStatus'), availableCards = document.getElementById('availableCards'), categoryColumns = participantView.querySelectorAll('.category-column'), showInstBtn = document.getElementById('showInstructionsBtn'), fsBtn = document.getElementById('fullscreenBtn'), submitBtn = document.getElementById('submitSortingBtn');
+        
+        pStatus.textContent = 'Loading study...';
+        db.ref(`users/${uid}/studies/${studyId}`).once('value').then(snap => {
+          const study = snap.val();
+          const isPreview = new URLSearchParams(location.search).get('preview') === 'true';
+          if (!study || (!study.isPublic && !isPreview)) { pStudyName.textContent = 'Study unavailable'; pStatus.textContent = 'This study is not public or does not exist.'; showStatus('This study is unavailable.', 'error'); return; }
+          pStudyName.textContent = study.name || '';
+          
+          participantView.dataset.collectReasons = !!study.collectReasons;
+          participantView.dataset.collectSolutions = !!study.collectSolutions;
+          
+          if (study.instructions) { pInstructions.textContent = study.instructions; pInstructions.classList.remove('hidden'); }
+          if (study.hasDescriptions) { cardDescInfo.classList.remove('hidden'); }
+          availableCards.innerHTML = '';
+          (study.cards || []).forEach(c => { const text = typeof c === 'string' ? c : finalSanitize(c?.text || ''); const desc = typeof c === 'string' ? '' : finalSanitize(c?.desc || ''); if (text) availableCards.appendChild(createCardEl(text, desc)); });
+          new Sortable(availableCards, { group: 'cards', animation: 150 });
+          categoryColumns.forEach(column => { new Sortable(column, { group: 'cards', animation: 150, onAdd: (evt) => { if (evt.item.classList.contains('card')) { const newCat = makeCategory(column, availableCards); newCat.querySelector('.cat-body').appendChild(evt.item); updateCategoryCount(newCat); setTimeout(() => newCat.querySelector('.cat-title-input').focus(), 100); } } }); });
+          updateColumnPlaceholders(categoryColumns);
+          participantView.dataset.uid = uid; participantView.dataset.studyId = studyId;
+          pStatus.textContent = '';
+          
+          // Route participant sequence based on presence of demographic questions
+          const customQs = study.customDemographics || [];
+          if (customQs.length > 0) {
+            showStatus('Study ready. Please complete the details.', 'success');
+            loadParticipantModal(study);
+          } else {
+            showStatus('Study ready.', 'success');
+            // If no demographics, directly show instructions modal setup as first time initialization
+            loadInstructionsModal(true);
+          }
+        }).catch(() => showStatus('Unable to load this study right now.', 'error'));
+
+        submitBtn.onclick = () => { 
+          const { uid, studyId, startedAt, resultKey } = participantView.dataset; 
+          if (!uid || !studyId) { alert('Could not submit. Please refresh and try again.'); return; } 
+          if (availableCards.querySelectorAll('.card').length > 0) { alert(`Please sort all ${availableCards.querySelectorAll('.card').length} remaining cards.`); document.getElementById('availableCardsContainer').scrollIntoView({ behavior: 'smooth' }); return; } 
+          
+          const allCategories = participantView.querySelectorAll('.category'); 
+          const cats = []; 
+          let firstInvalid = null; 
+          allCategories.forEach(cat => { 
+            const name = finalSanitize(cat.querySelector('.cat-title-input')?.value || ''); 
+            const cards = [...cat.querySelectorAll('.cat-body .card')].map(c => c.dataset.cardText); 
+            if (cards.length > 0) { 
+              if (!name && !firstInvalid) firstInvalid = cat.querySelector('.cat-title-input'); 
+              cats.push({ name: name || 'Unnamed', cards }); 
+            } 
+          }); 
+          if (firstInvalid) { alert('Please name all categories.'); firstInvalid.focus(); return; } 
+          if (cats.length === 0 && availableCards.children.length === 0 && !confirm("You haven't created any categories. Are you sure you want to finish?")) { return; } 
+          
+          const collectReasons = participantView.dataset.collectReasons === 'true';
+          const collectSolutions = participantView.dataset.collectSolutions === 'true';
+
+          if ((collectReasons || collectSolutions) && cats.length > 0) {
+            qualitativeFormContainer.innerHTML = '';
+            cats.forEach((cat, index) => {
+              const catBlock = document.createElement('div');
+              catBlock.className = 'qualitative-cat-block';
+              catBlock.style.borderBottom = '1px solid var(--border)';
+              catBlock.style.paddingBottom = '1.25rem';
+
+              const cardsHtml = cat.cards.map(card => `<span class="qualitative-card-tag">${sanitizeText(card)}</span>`).join('');
+              let inputFieldsHtml = '';
+
+              if (collectReasons) {
+                inputFieldsHtml += `
+                  <label style="margin-top:0.5rem; font-weight:600;">1) Give a reason for the name you chose for this category.</label>
+                  <textarea class="cat-reason-textarea" data-idx="${index}" rows="2" placeholder="Explain your naming choice..."></textarea>
+                `;
+              }
+              if (collectSolutions) {
+                inputFieldsHtml += `
+                  <label style="margin-top:0.5rem; font-weight:600;">2) Can you give some recommendations on the solutions for these challenges?</label>
+                  <textarea class="cat-solutions-textarea" data-idx="${index}" rows="2" placeholder="Provide solution proposals or insights..."></textarea>
+                `;
+              }
+
+              catBlock.innerHTML = `
+                <h4 style="color: var(--primary); font-size: 1.1rem; margin-bottom: 0.25rem;">Category: ${sanitizeText(cat.name)}</h4>
+                <div style="margin-bottom: 0.5rem; display: flex; flex-wrap: wrap;">${cardsHtml}</div>
+                ${inputFieldsHtml}
+              `;
+              qualitativeFormContainer.appendChild(catBlock);
+            });
+
+            qualitativeModal.classList.remove('hidden');
+
+            submitQualitativeBtn.onclick = () => {
+              const blocks = qualitativeFormContainer.querySelectorAll('.qualitative-cat-block');
+              blocks.forEach((block, index) => {
+                if (collectReasons) {
+                  cats[index].reason = finalSanitize(block.querySelector('.cat-reason-textarea').value);
+                }
+                if (collectSolutions) {
+                  cats[index].solutions = finalSanitize(block.querySelector('.cat-solutions-textarea').value);
+                }
+              });
+              qualitativeModal.classList.add('hidden');
+              executeFinalPayloadSubmission(uid, studyId, startedAt, resultKey, cats);
+            };
+          } else {
+            executeFinalPayloadSubmission(uid, studyId, startedAt, resultKey, cats);
+          }
+        };
+
+        showInstBtn.onclick = () => { loadInstructionsModal(false); };
+        fsBtn.onclick = () => { const doc = window.document, docEl = doc.documentElement; const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen; const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen; if(!doc.fullscreenElement) { requestFullScreen.call(docEl); } else { cancelFullScreen.call(doc); } };
+        document.addEventListener('fullscreenchange', () => { fsBtn.textContent = document.fullscreenElement ? 'Exit Full Screen' : 'Full Screen'; });
+      }
+
+      function executeFinalPayloadSubmission(uid, studyId, startedAt, resultKey, finalizedCategories) {
+        const now = new Date(); 
+        const data = { 
+          participant: participantMeta || { customDemographics: {} }, 
+          categories: finalizedCategories, 
+          status: 'completed', 
+          completedAt: now.toISOString(), 
+          durationMs: startedAt ? now.getTime() - new Date(startedAt).getTime() : null 
+        }; 
+        const resultsRef = db.ref(`users/${uid}/studies/${studyId}/results`); 
+        (resultKey ? resultsRef.child(resultKey).update(data) : resultsRef.push({ ...data, timestamp: now.toISOString() })).then(() => { 
+          showFeedbackModal(resultsRef, data, resultKey); 
+        }).catch(e => alert(e.message));
+      }
+
+      function createCardEl(text, desc) { const card = document.createElement('div'); card.className = 'card'; card.dataset.cardText = text; card.tabIndex = 0; card.setAttribute('role', 'button'); const inner = document.createElement('div'); inner.className = 'card-text'; inner.textContent = text; card.appendChild(inner); if (desc) { const btn = document.createElement('button'); btn.className = 'info-icon'; btn.type = 'button'; btn.title = 'Show description'; btn.setAttribute('aria-label', `Show description for ${text}`); btn.setAttribute('aria-expanded', 'false'); btn.textContent = 'ℹ️'; const tip = document.createElement('div'); tip.className = 'card-desc'; tip.textContent = desc; btn.addEventListener('click', (e) => { e.stopPropagation(); const expanded = tip.classList.toggle('show'); btn.setAttribute('aria-expanded', String(expanded)); }); card.appendChild(btn); card.appendChild(tip); } return card; }
+      function updateColumnPlaceholders(categoryColumns) { categoryColumns.forEach(col => { const hasCategories = col.querySelector('.category'); let placeholder = col.querySelector('.drop-zone-placeholder'); if (!hasCategories && !placeholder) { placeholder = document.createElement('div'); placeholder.className = 'drop-zone-placeholder'; placeholder.textContent = 'Drop here to create a category'; col.appendChild(placeholder); } else if (hasCategories && placeholder) { placeholder.remove(); } }); }
+      function updateCategoryCount(cat) { const count = cat.querySelectorAll('.cat-body .card').length; cat.querySelector('.cat-footer').textContent = (count === 1 ? '1 CARD' : `${count} CARDS`); }
+      function makeCategory(targetColumn, availableCards) { const cat = document.createElement('div'); cat.className = 'category'; cat.innerHTML = `<div class="cat-header" tabindex="0" role="button"><button class="cat-icon-btn cat-delete" title="Delete">🗑</button><input class="cat-title-input" type="text" placeholder="Click to rename" value="" maxlength="80"/></div><div class="cat-body"></div><div class="cat-footer">0 CARDS</div>`; targetColumn.appendChild(cat); const body = cat.querySelector('.cat-body'); cat.querySelector('.cat-delete').onclick = () => { [...body.querySelectorAll('.card')].forEach(c => availableCards.appendChild(c)); cat.remove(); updateColumnPlaceholders(participantView.querySelectorAll('.category-column')); }; new Sortable(body, { group: 'cards', animation: 150, onAdd: () => updateCategoryCount(cat), onRemove: () => { updateCategoryCount(cat); setTimeout(() => { if (body.children.length === 0) { cat.remove(); updateColumnPlaceholders(participantView.querySelectorAll('.category-column')); } }, 0); } }); updateColumnPlaceholders(participantView.querySelectorAll('.category-column')); return cat; }
+      
+      function loadParticipantModal(study) { 
+        let html = `<div class="modal"><h3 id="participantModalTitle">Before you begin</h3> <p>Please enter your details to proceed.</p>`; 
+        
+        const customQs = study?.customDemographics || [];
+        customQs.forEach((q, idx) => {
+          html += `<div style="margin-top: 1rem;">`;
+          html += `<label style="font-weight: 600; margin-bottom: .25rem;">${sanitizeText(q.qText)}</label>`;
+          if (q.qType === 'text') {
+            html += `<input type="text" class="custom-demo-input" data-idx="${idx}" placeholder="Your answer" required />`;
+          } else if (q.qType === 'option') {
+            html += `<fieldset style="border: none; padding: 0; margin: 0;"><div class="radio-row">`;
+            const options = (q.qOptions || '').split(',').map(s => s.trim()).filter(Boolean);
+            options.forEach((opt) => {
+              html += `<label><input type="radio" name="custom_demo_${idx}" class="custom-demo-input" data-idx="${idx}" value="${opt.replace(/"/g, '&quot;')}" required /> ${sanitizeText(opt)}</label>`;
+            });
+            html += `</div></fieldset>`;
+          }
+          html += `</div>`;
+        });
+
+        html += `<div class="actions" style="margin-top: 1.5rem;"><button id="startSortingBtn" class="btn btn-success">Continue</button></div> </div>`;
+        participantModal.innerHTML = html;
+
+        document.getElementById('startSortingBtn').onclick = () => { 
+          const meta = { customDemographics: {} };
+          let allCustomValid = true;
+          
+          customQs.forEach((q, idx) => {
+            if (q.qType === 'text') {
+              const el = participantModal.querySelector(`input.custom-demo-input[data-idx="${idx}"]`);
+              const val = finalSanitize(el ? el.value : '');
+              if (!val) allCustomValid = false;
+              meta.customDemographics[q.qText] = val;
+            } else if (q.qType === 'option') {
+              const el = participantModal.querySelector(`input.custom-demo-input[data-idx="${idx}"]:checked`);
+              const val = finalSanitize(el ? el.value : '');
+              if (!val) allCustomValid = false;
+              meta.customDemographics[q.qText] = val;
+            }
+          });
+
+          if (!allCustomValid) { 
+            showStatus('Please complete all fields to begin.', 'error'); 
+            return; 
+          } 
+          participantMeta = meta; 
+          participantModal.classList.add('hidden'); 
+          loadInstructionsModal(true); 
+        }; 
+        participantModal.classList.remove('hidden'); 
+        
+        const firstInput = participantModal.querySelector('input');
+        if (firstInput) firstInput.focus();
+      }
+      
+      function loadInstructionsModal(isFirstTime) { 
+        instructionsModal.innerHTML = `<div class="modal"><h3>Instructions</h3><ol><li>Drag cards from the "Unsorted Cards" list on the left.</li><li>Drop a card into an empty column on the right to create a new category.</li><li>Give each category a name that makes sense to you.</li><li>Continue sorting all cards into the categories you've created.</li><li>You can move cards between categories at any time.</li><li>When you're finished, click the "Finish Sorting" button.</li></ol><div class="actions"><button id="beginSortingBtn" class="btn btn-success">Begin</button></div></div>`; 
+        document.getElementById('beginSortingBtn').onclick = () => { 
+          instructionsModal.classList.add('hidden'); 
+          if(isFirstTime) { 
+            const { uid, studyId } = participantView.dataset; 
+            if (!uid || !studyId) return; 
+            const startedAt = new Date().toISOString(); 
+            participantView.dataset.startedAt = startedAt; 
+            try { 
+              const ref = db.ref(`users/${uid}/studies/${studyId}/results`).push(); 
+              ref.set({ timestamp: startedAt, participant: participantMeta || { customDemographics: {} }, status: 'started' }); 
+              participantView.dataset.resultKey = ref.key; 
+            } catch (e) { 
+              console.warn('Could not create started result entry:', e); 
+            } 
+          } 
+        }; 
+        instructionsModal.classList.remove('hidden'); 
+      }
+      
+      function showFeedbackModal(resultsRef, baseData, resultKey) {
+        const modal = document.getElementById('feedbackModal');
+        const feedbackInput = document.getElementById('feedbackInput');
+        const submitBtn = document.getElementById('submitFeedbackBtn');
+        
+        modal.classList.remove('hidden');
+        feedbackInput.value = '';
+        feedbackInput.focus();
+        
+        submitBtn.onclick = () => {
+          const feedback = finalSanitize(feedbackInput.value);
+          if (resultKey) {
+            resultsRef.child(resultKey).update({ feedback });
+          } else {
+            resultsRef.push({ ...baseData, feedback });
+          }
+          modal.classList.add('hidden');
+          participantView.innerHTML = '<h2>Thank you!</h2><p>Your responses and feedback have been recorded.</p>';
+        };
+      }
+
+      // --- RESULTS & TABS LOGIC ---
+      resultsView.addEventListener('click', (e) => {
+        const tabButton = e.target.closest('.tab-btn');
+        if (tabButton) {
+          e.preventDefault();
+          const tabName = tabButton.dataset.tab;
+          resultsView.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+          resultsView.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+          tabButton.classList.add('active');
+          const targetPane = resultsView.querySelector(`#tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
+          if (targetPane) { targetPane.classList.add('active'); }
+        }
+      });
+      
+      function viewResults(uid, studyId) {
+        db.ref(`users/${uid}/studies/${studyId}`).once('value').then(snap => {
+          const study = snap.val();
+          if (!study) { alert("Study not found."); return; }
+          document.getElementById('resultsStudyName').textContent = study.name || '';
+          setupShareControls(uid, studyId, study);
+          db.ref(`users/${uid}/studies/${studyId}/results`).once('value').then(snap2 => buildResultsUI(study, snap2.val() || {}, false));
+        });
+      }
+
+      function buildResultsUI(study, resultsObj, isPublicView) {
+        document.getElementById('resultsError').classList.add('hidden');
+        document.getElementById('resultsContent').classList.remove('hidden');
+
+        const participantsPieChartWrap = document.getElementById('participantsPieChartWrap'), participantsDetails = document.getElementById('participantsDetails'), participantsToolbar = document.getElementById('participantsToolbar');
+        const categoriesSummary = document.getElementById('categoriesSummary'), categoriesChart = document.getElementById('categoriesChart'), categoriesLabels = document.getElementById('categoriesLabels'), categoryFreqList = document.getElementById('categoryFreqList');
+        const matrixMeta = document.getElementById('matrixMeta'), matrixTableWrap = document.getElementById('matrixTableWrap');
+        const downloadCsvBtn = document.getElementById('downloadCsvBtn'), downloadMatrixBtn = document.getElementById('downloadMatrixBtn');
+        const deleteBtn = document.getElementById('deleteSelectedBtn');
+
+        participantsPieChartWrap.innerHTML = ''; participantsDetails.innerHTML = ''; categoriesSummary.textContent = '';
+        categoriesChart.innerHTML = ''; categoriesLabels.innerHTML = ''; categoryFreqList.innerHTML = '';
+        matrixMeta.textContent = ''; matrixTableWrap.innerHTML = '';
+        participantsToolbar.classList.add('hidden');
+        lastResultsCache = null; downloadCsvBtn.disabled = true; downloadMatrixBtn.disabled = true;
+        
+        const arr = Object.entries(resultsObj || {}).map(([key, value]) => ({ ...value, _key: key })).sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
+
+        if (arr.length === 0) {
+            participantsDetails.innerHTML = '<p>No results yet.</p>'; showView(resultsView); return;
+        }
+
+        const completed = arr.filter(r => r.status === 'completed' && Array.isArray(r.categories));
+        const startedCount = arr.length, completedCount = completed.length, abandonedCount = startedCount - completedCount;
+        const completionRate = startedCount > 0 ? (completedCount / startedCount) * 100 : 0;
+
+        const pieAngle = (completionRate / 100) * 360;
+        participantsPieChartWrap.innerHTML = `<div id="participantsPieChart" style="background: conic-gradient(var(--success) 0deg, var(--success) ${pieAngle}deg, var(--accent) ${pieAngle}deg, var(--accent) 360deg);"></div><div id="participantsPieSummary"><h3>Participant Summary</h3><p><strong>${completionRate.toFixed(1)}%</strong> Completion Rate</p><ul><li><span class="legend-dot" style="background: var(--success);"></span> Completed: <strong>${completedCount}</strong></li><li><span class="legend-dot" style="background: var(--accent);"></span> Abandoned: <strong>${abandonedCount}</strong></li><li>Total Started: <strong>${startedCount}</strong></li></ul></div>`;
+        
+        if (completedCount > 0 && !isPublicView) { participantsToolbar.classList.remove('hidden'); }
+        const customQs = study?.customDemographics || [];
+        const customHeaders = customQs.map(q => `<th>${sanitizeText(q.qText)}</th>`).join('');
+        const checkboxHeader = isPublicView ? '' : '<th><input type="checkbox" id="selectAllCheckbox" title="Select All"></th>';
+        const pTable = document.createElement('table'); pTable.className = 'results-table';
+        pTable.innerHTML = `<thead><tr>${checkboxHeader}<th>#</th>${customHeaders}<th>Duration</th><th>Categories</th></tr></thead><tbody></tbody>`;
+        const pTbody = pTable.querySelector('tbody');
+        completed.forEach((res, i) => { 
+          const pinfo = res.participant || {}; 
+          const customCells = customQs.map(q => {
+            const ans = pinfo.customDemographics ? pinfo.customDemographics[q.qText] : '';
+            return `<td>${sanitizeText(ans || 'N/A')}</td>`;
+          }).join('');
+          
+          const tr = document.createElement('tr'); 
+          const checkboxCell = isPublicView ? '' : `<td><input type="checkbox" class="participant-checkbox" data-key="${res._key}"></td>`; 
+          tr.innerHTML = `${checkboxCell}<td>${i + 1}</td>${customCells}<td>${typeof res.durationMs === 'number' ? formatDuration(res.durationMs) : 'N/A'}</td><td>${(res.categories || []).length}</td>`; 
+          pTbody.appendChild(tr); 
+        });
+        participantsDetails.appendChild(pTable);
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        if (selectAllCheckbox) { selectAllCheckbox.onchange = (e) => { document.querySelectorAll('.participant-checkbox').forEach(cb => { cb.checked = e.target.checked; }); }; }
+
+        const catsPer = completed.map(r => r.categories.length);
+        if (catsPer.length > 0) {
+            const avgCats = catsPer.reduce((a, b) => a + b, 0) / catsPer.length;
+            categoriesSummary.textContent = `Average categories created: ${avgCats.toFixed(2)} (n=${completedCount})`;
+            const dist = new Map(); catsPer.forEach(n => dist.set(n, (dist.get(n) || 0) + 1));
+            const maxBuckets = Math.max(...dist.keys());
+            const counts = Array.from({ length: maxBuckets + 1 }, (_, i) => dist.get(i) || 0);
+            const peak = Math.max(...counts.slice(1), 1);
+            counts.slice(1).forEach((count, idx) => {
+                const bar = document.createElement('div'); bar.className = 'bar'; bar.style.height = `${Math.round((count / peak) * 100)}%`; bar.innerHTML = `<span>${count}</span>`; categoriesChart.appendChild(bar);
+                const xl = document.createElement('div'); xl.className = 'xlabel'; xl.textContent = String(idx + 1); categoriesLabels.appendChild(xl);
+            });
+        }
+        
+        const cardTexts = (study?.cards || []).map(c => typeof c === 'string' ? c : (c?.text || '')).filter(Boolean);
+        const matrixCounts = {}; cardTexts.forEach(a => { matrixCounts[a] = {}; cardTexts.forEach(b => matrixCounts[a][b] = 0); });
+        completed.forEach(r => { (r.categories || []).forEach(cat => { (cat.cards || []).forEach((a, i) => { for (let j = i + 1; j < cat.cards.length; j++) { const b = cat.cards[j]; if (matrixCounts[a] && matrixCounts[b]) { matrixCounts[a][b]++; matrixCounts[b][a]++; } } }); }); });
+        matrixMeta.innerHTML = `<p class="muted">Percentages show how often cards were grouped together (n=${completedCount}).</p>`;
+        const mTable = document.createElement('table'); mTable.className = 'similarity-matrix';
+        mTable.innerHTML = `<thead></thead><tbody></tbody>`;
+        const mThead = mTable.querySelector('thead'), mBody = mTable.querySelector('tbody');
+        const headerRow = document.createElement('tr');
+        headerRow.innerHTML = '<th></th>' + cardTexts.map(card => `<th>${sanitizeText(card)}</th>`).join('');
+        mThead.appendChild(headerRow);
+        cardTexts.forEach((card_i) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<th class="label-cell">${sanitizeText(card_i)}</th>` + cardTexts.map(card_j => {
+                const pct = completedCount > 0 ? ((matrixCounts[card_i]?.[card_j] || 0) / completedCount * 100) : 0;
+                const alpha = 0.05 + (pct * 0.0095);
+                return `<td style="background-color: hsla(210, 100%, 50%, ${alpha})" data-pct="${pct.toFixed(0)}" data-card-i="${sanitizeText(card_i)}" data-card-j="${sanitizeText(card_j)}">${pct.toFixed(0)}</td>`;
+            }).join('');
+            mBody.appendChild(tr);
+        });
+        matrixTableWrap.appendChild(mTable);
+        
+        lastResultsCache = { arr, completed, completedCount, study, cards: cardTexts, matrixCounts };
+        downloadCsvBtn.disabled = false; downloadMatrixBtn.disabled = false;
+
+        deleteBtn.onclick = async () => {
+            const checkedBoxes = document.querySelectorAll('.participant-checkbox:checked');
+            if (checkedBoxes.length === 0) { alert('Please select at least one result to delete.'); return; }
+            if (!confirm(`Are you sure you want to delete ${checkedBoxes.length} selected result(s)? This action cannot be undone.`)) return;
+            const updates = {};
+            checkedBoxes.forEach(box => { const key = box.dataset.key; if (key) { updates[`/users/${study.ownerUid}/studies/${study.id}/results/${key}`] = null; } });
+            try { await db.ref().update(updates); alert(`${checkedBoxes.length} result(s) deleted successfully.`); viewResults(study.ownerUid, study.id); } catch (error) { alert(`An error occurred while deleting results: ${error.message}`); }
+        };
+        
+        showView(resultsView);
+      }
+
+      function setupShareControls(uid, studyId, study) {
+        const shareSection = document.getElementById('shareSection'), toggleResultsPublic = document.getElementById('toggleResultsPublic'), publicResultsLinkRow = document.getElementById('publicResultsLinkRow'), publicResultsLink = document.getElementById('publicResultsLink'), copyPublicResultsBtn = document.getElementById('copyPublicResultsBtn');
+        shareSection.classList.remove('hidden');
+        toggleResultsPublic.checked = !!study.resultsPublic;
+        publicResultsLink.value = makePublicResultsLink(uid, studyId);
+        publicResultsLinkRow.classList.toggle('hidden', !study.resultsPublic);
+        toggleResultsPublic.onchange = async () => { const val = toggleResultsPublic.checked; publicResultsLinkRow.classList.toggle('hidden', !val); await db.ref(`users/${uid}/studies/${studyId}/resultsPublic`).set(val); };
+        copyPublicResultsBtn.onclick = async () => { await navigator.clipboard.writeText(publicResultsLink.value); alert('Public results link copied!'); };
+      }
+      
+      function loadPublicResults(uid, studyId) {
+        document.getElementById('shareSection').classList.add('hidden');
+        const resultsError = document.getElementById('resultsError');
+        const resultsContent = document.getElementById('resultsContent');
+        const resultsStudyName = document.getElementById('resultsStudyName');
+        
+        resultsError.classList.add('hidden');
+        resultsContent.classList.remove('hidden');
+
+        db.ref(`users/${uid}/studies/${studyId}`).once('value').then(snap => {
+          const study = snap.val();
+          if (!study || !study.resultsPublic) {
+            resultsStudyName.textContent = 'Access Denied';
+            resultsError.classList.remove('hidden');
+            resultsContent.classList.add('hidden');
+            showView(resultsView);
+            return;
+          }
+          document.getElementById('resultsStudyName').textContent = study.name || '';
+          db.ref(`users/${uid}/studies/${studyId}/results`).once('value').then(snap2 => buildResultsUI(study, snap2.val() || {}, true));
+        });
+      }
+
+      // Button listeners
+      document.querySelectorAll('.back-to-dash-btn').forEach(btn => {
+        btn.onclick = () => showView(dashboardView);
+      });
+      
+      document.getElementById('downloadCsvBtn').onclick = () => { 
+        if (!lastResultsCache) return; 
+        const { arr, study } = lastResultsCache; 
+        const studyName = (study?.name || 'study').replace(/[^\w\-]+/g, '_'); 
+        const customQs = study?.customDemographics || [];
+        const customQNames = customQs.map(q => q.qText);
+        const headers = ['Participant #','Timestamp', ...customQNames, 'Category','Card','Category Reason','Category Solutions','Feedback']; 
+        const lines = [headers.join(',')]; 
+        let idx = 0; 
+        arr.filter(r => r.status === 'completed').forEach(res => { 
+          idx++; 
+          const p = res.participant || {}; 
+          const ts = res.timestamp || res.completedAt || ''; 
+          const feedback = res.feedback || ''; 
+          const customVals = customQNames.map(qName => p.customDemographics ? (p.customDemographics[qName] || '') : ''); 
+          (res.categories || []).forEach(cat => { 
+            const reason = cat.reason || '';
+            const solutions = cat.solutions || '';
+            (cat.cards || []).forEach(card => lines.push([
+              csvEscape(idx), csvEscape(ts), ...customVals.map(csvEscape), csvEscape(cat.name), 
+              csvEscape(card), csvEscape(reason), csvEscape(solutions), csvEscape(feedback)
+            ].join(','))); 
+          }); 
+        }); 
+        downloadCSV(`${studyName}_results.csv`, lines.join('\n')); 
+      };
+
+      document.getElementById('downloadMatrixBtn').onclick = () => { if (!lastResultsCache) return; const { study, cards, matrixCounts, completedCount } = lastResultsCache; const studyName = (study?.name || 'study').replace(/[^\w\-]+/g, '_'); const head = [''].concat(cards).map(csvEscape).join(','); const lines = [head]; cards.forEach(a => { const row = [csvEscape(a)]; cards.forEach(b => { const pct = completedCount > 0 ? ((matrixCounts[a]?.[b] || 0) / completedCount * 100) : 0; row.push(csvEscape(`${pct.toFixed(0)}%`)); }); lines.push(row.join(',')); }); downloadCSV(`${studyName}_similarity_matrix.csv`, lines.join('\n')); };
+      const matrixTableWrap = document.getElementById('matrixTableWrap');
+      matrixTableWrap.addEventListener('mousemove', e => { const cell = e.target.closest('td'); if (!cell || !cell.dataset.cardI) { matrixTooltip.style.display = 'none'; return; } matrixTooltip.style.display = 'block'; matrixTooltip.style.left = `${e.pageX + 15}px`; matrixTooltip.style.top = `${e.pageY + 15}px`; matrixTooltip.innerHTML = `<div class="pair">${cell.dataset.cardI} &<br>${cell.dataset.cardJ}</div><div>Agreement: <strong>${cell.dataset.pct}%</strong></div>`; });
+      matrixTableWrap.addEventListener('mouseleave', () => matrixTooltip.style.display = 'none');
+
+      // Initial routing
+      if (isPublicResultsLink) { showView(resultsView); loadPublicResults(pUid, pStudyId); }
+      else if (hasParticipantLink) { showView(participantView); loadParticipantView(pUid, pStudyId); }
+    });
+  </script>
+</body>
+</html>
